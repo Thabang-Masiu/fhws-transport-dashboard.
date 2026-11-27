@@ -37,11 +37,16 @@ SITE_ALIASES = {
     "tbh night duty": "Tygerberg Hospital",
     # Red Cross
     "red cross": "Red Cross War Memorial Children's Hospital", "redcross hospital": "Red Cross War Memorial Children's Hospital",
-    # Khayelitsha District Hospital (Kept separate from Site B)
-    "khayelitsha": "Khayelitsha District Hospital", "khayelitsha district hospital": "Khayelitsha District Hospital",
+    # Khayelitsha District Hospital
+    "khayelitsha": "Khayelitsha District Hospital", 
+    "khayelitsha district hospital": "Khayelitsha District Hospital",
     "khayelitsha distric hospital": "Khayelitsha District Hospital",
-    # Site B Khayelitsha (Kept separate)
-    "site b": "Site B Khayelitsha MOU", "site b khayelitsha": "Site B Khayelitsha MOU", "site bkhayelitsha mou": "Site B Khayelitsha MOU",
+    # Site B Khayelitsha (Expanded to catch all variations)
+    "site b": "Site B Khayelitsha MOU", 
+    "site b khayelitsha": "Site B Khayelitsha MOU", 
+    "khayelitsha site b": "Site B Khayelitsha MOU",
+    "site b (khayelitsha)": "Site B Khayelitsha MOU",
+    "site bkhayelitsha mou": "Site B Khayelitsha MOU",
     # Mitchells Plain
     "mitchells plain": "Mitchells Plain Hospital", "mitchell's plain": "Mitchells Plain Hospital",
     "mitchells plain hospital": "Mitchells Plain Hospital", "mitchelles plain": "Mitchells Plain Hospital",
@@ -49,37 +54,26 @@ SITE_ALIASES = {
     # Karl Bremer
     "karl bremer": "Karl Bremer Hospital", "karl bremer hospital": "Karl Bremer Hospital",
     "karl bremmer hospital": "Karl Bremer Hospital", "karl bremmer hosp": "Karl Bremer Hospital", "karl bremmer": "Karl Bremer Hospital",
-    # Paarl
+    # Paarl / Stellenbosch
     "paarl": "Paarl Provincial Hospital", "paarl provincial hospital": "Paarl Provincial Hospital",
-    # Stellenbosch
     "stellenbosch": "Stellenbosch Hospital", "stellenbosch hospital": "Stellenbosch Hospital", "stellenbosh hosp": "Stellenbosch Hospital",
-    # Mowbray
+    # Mowbray / New Somerset
     "mowbray": "Mowbray Maternity Hospital", "mowbray maternity": "Mowbray Maternity Hospital", "mowbray maternity hospital": "Mowbray Maternity Hospital",
-    # New Somerset
     "new somerset": "New Somerset Hospital", "new somerset hospital": "New Somerset Hospital",
     # Eerste River
     "eerstervier": "Eerste River Hospital", "eersterivier": "Eerste River Hospital", "eerste river": "Eerste River Hospital",
     "eerste river hospital": "Eerste River Hospital", "eester river": "Eerste River Hospital",
-    # Elsies River
+    # Other Clinics
     "elsies river": "Elsies River CHC", "elsiesriver": "Elsies River CHC", "elsies river chc": "Elsies River CHC",
-    # Gugulethu
     "gugulethu": "Gugulethu CHC", "gugulethu chc": "Gugulethu CHC",
-    # Kraaifontein
     "kraaifontein": "Kraaifontein CHC", "kraaifontein chc": "Kraaifontein CHC", "kraaifontein community health centre": "Kraaifontein CHC",
-    # Bishop Lavis
     "bishops lavis": "Bishop Lavis CHC", "bishop lavis": "Bishop Lavis CHC", "bishop lavis chc": "Bishop Lavis CHC",
-    # Delft
     "delft": "Delft CHC", "delft chc": "Delft CHC", "delft hospital": "Delft CHC",
-    # Pinelands
     "pinelands": "Pinelands EMS", "pinelands ems": "Pinelands EMS",
-    # Symphony Way
     "symphony way": "Symphony Way Clinic", "symphony way clinic": "Symphony Way Clinic", "symphony": "Symphony Way Clinic",
-    # Vanguard
     "vanguard": "Vanguard CHC", "vanguard chc": "Vanguard CHC", "vanguard mou": "Vanguard CHC",
-    # Michael Mapongwana
     "michael mpongwana": "Michael Mapongwana MOU", "michaelmpongwana mou": "Michael Mapongwana MOU",
     "michael m mou": "Michael Mapongwana MOU", "michael m chc": "Michael Mapongwana MOU",
-    # Other clinics
     "langa": "Langa CHC", "langa cdc": "Langa CHC", "nyanga": "Nyanga CHC", "nyanga chc": "Nyanga CHC",
     "retreat": "Retreat CHC", "retreat chc": "Retreat CHC", "retreat mou": "Retreat MOU",
     "victoria": "Victoria Hospital", "victoria hospital": "Victoria Hospital",
@@ -114,6 +108,8 @@ def normalise_site(name):
     if key in SITE_ALIASES: return SITE_ALIASES[key]
     key2 = key.rstrip(",. ").strip()
     if key2 in SITE_ALIASES: return SITE_ALIASES[key2]
+    
+    # Fallback: Keep the original name if it's not in the dictionary
     return str(name).strip()
 
 # Apply exact match
@@ -215,4 +211,4 @@ with tab_nursing:
 
 # Footer
 st.markdown("---")
-st.caption("Built by Masiu Thabang · Faculty of Applied Sciences · CPUT")
+st.caption("Built by Masiu Thabang and Mbalentle Mgingqizana · Faculty of Applied Sciences · CPUT")
