@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import math
+from datetime import datetime, date
 
 # ============================================================
 # Page config
@@ -23,9 +24,45 @@ def load_data():
 
 trips, costs = load_data()
 
+# ============================================================
+# CLEAN THE SITE NAMES (Fixes duplicates)
+# ============================================================
+def clean_site_names(site_name):
+    if pd.isna(site_name): return site_name
+    name = str(site_name).lower().strip()
+    
+    if "khayelitsha" in name:
+        return "Khayelitsha District Hospital"
+    elif "red cross" in name or "redcross" in name:
+        return "Red Cross War Memorial Children's Hospital"
+    elif "groote schuur" in name or "gsh" in name:
+        return "Groote Schuur Hospital"
+    elif "tygerberg" in name or "tbh" in name:
+        return "Tygerberg Hospital"
+    elif "karl bremer" in name or "kbh" in name:
+        return "Karl Bremer Hospital"
+    elif "mitchell" in name:
+        return "Mitchells Plain Hospital"
+    elif "mowbray" in name:
+        return "Mowbray Maternity Hospital"
+    elif "new somerset" in name:
+        return "New Somerset Hospital"
+    elif "paarl" in name:
+        return "Paarl Provincial Hospital"
+    elif "stellenbosch" in name:
+        return "Stellenbosch Hospital"
+    
+    return str(site_name).strip()
+
+# Apply the cleaning function to the site column
+trips["site"] = trips["site"].apply(clean_site_names)
+
 # Compute derived columns
 trips["month"] = trips["date"].dt.to_period("M").astype(str)
 trips["weekday"] = trips["date"].dt.day_name()
+
+if "private_bookings" not in st.session_state:
+    st.session_state.private_bookings = pd.DataFrame()
 
 # ============================================================
 # Header
