@@ -41,7 +41,7 @@ SITE_ALIASES = {
     "khayelitsha": "Khayelitsha District Hospital", 
     "khayelitsha district hospital": "Khayelitsha District Hospital",
     "khayelitsha distric hospital": "Khayelitsha District Hospital",
-    # Site B Khayelitsha (Expanded to catch all variations)
+    # Site B Khayelitsha (Kept separate)
     "site b": "Site B Khayelitsha MOU", 
     "site b khayelitsha": "Site B Khayelitsha MOU", 
     "khayelitsha site b": "Site B Khayelitsha MOU",
@@ -108,8 +108,6 @@ def normalise_site(name):
     if key in SITE_ALIASES: return SITE_ALIASES[key]
     key2 = key.rstrip(",. ").strip()
     if key2 in SITE_ALIASES: return SITE_ALIASES[key2]
-    
-    # Fallback: Keep the original name if it's not in the dictionary
     return str(name).strip()
 
 # Apply exact match
@@ -128,8 +126,9 @@ trips = trips[trips["site"].notna()].copy()
 st.title("🚌 FHWS Student Transport Dashboard")
 st.caption("Faculty of Health and Wellness Sciences · CPUT")
 
-tab_overview, tab_analysis, tab_consolidation, tab_costs, tab_nursing = st.tabs(
-    ["📊 Overview", "📈 Visual Analysis", "🎯 Consolidation", "💰 Costs", "🏥 Departmental Routes"]
+# 6 TABS NOW
+tab_overview, tab_analysis, tab_consolidation, tab_costs, tab_bus, tab_nursing_routes = st.tabs(
+    ["📊 Overview", "📈 Visual Analysis", "🎯 Consolidation", "💰 Costs", "🚐 Bus Utilization", "🏥 Nursing Routes"]
 )
 
 # ---------------- TAB 1: OVERVIEW ----------------
@@ -198,16 +197,33 @@ with tab_costs:
     by_dept = costs_clean.groupby("department")["total_cost"].sum()
     st.bar_chart(by_dept)
 
-# ---------------- TAB 5: DEPARTMENTAL ROUTES ----------------
-with tab_nursing:
-    st.subheader("🏥 Departmental Routes & Fleet")
+# ---------------- TAB 5: BUS UTILIZATION ----------------
+with tab_bus:
+    st.subheader("🚐 Bus Utilization Details")
+    student_load = trips.groupby(["date", "site"], as_index=False).agg(students=("num_students", "sum"))
+    c1, c2 = st.columns(2)
+    c1.metric("Avg Students/Trip", f"{trips['num_students'].mean():.2f}")
+    c2.metric("Day+Sites with ≤5 Students", f"{(student_load['students'] <= 5).sum()}")
+    st.info("Consider replacing 13-seaters and 22-seaters with 7-seaters on days with low student volume to save costs.")
+
+# ---------------- TAB 6: NURSING ROUTES ----------------
+with tab_nursing_routes:
+    st.subheader("🏥 Nursing Department: Cluster Routes")
+    st.info("Nursing operates on a weekly 'Cluster' model, covering multiple sites per bus. This data is sourced from the route schedules.")
+    
     nursing_data = costs[costs["department"] == "Nursing"].copy()
+    
     if not nursing_data.empty:
+        st.markdown("### Bus Size Utilization")
         bus_counts = nursing_data["bus_size"].value_counts().reset_index()
         bus_counts.columns = ["Bus Size", "Number of Routes"]
         st.dataframe(bus_counts, use_container_width=True)
+        
+        st.markdown("### Detailed Nursing Routes")
         display_df = nursing_data[["week", "route_description", "bus_size"]].dropna()
         st.dataframe(display_df, use_container_width=True)
+    else:
+        st.write("No route data available.")
 
 # Footer
 st.markdown("---")
