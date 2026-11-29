@@ -217,4 +217,4 @@ with tab_nursing:
 
 # Footer
 st.markdown("---")
-st.caption("Built by Masiu Thabang and Mbalentle Mgingqizana · Faculty of Applied Sciences · CPUT")
+st.caption("Built by Masiu Thabang· Faculty of Applied Sciences · CPUT")
